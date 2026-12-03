@@ -1,0 +1,23 @@
+# Exact versions for building the jefit2garmin binary, so a release contains what was tested.
+# pyproject.toml only pins garminconnect; without this file a build takes whatever is newest.
+#
+# When you change a version here (or garminconnect in pyproject.toml), test with it before
+# releasing:  .venv/bin/pip install -r packaging/requirements.txt  then the tests and a dry run.
+
+# jefit2garmin's dependencies
+certifi==2026.7.22
+cffi==2.1.1
+charset-normalizer==3.5.2
+curl_cffi==0.16.3
+garminconnect==0.3.21
+idna==3.20
+pycparser==3.11
+requests==2.34.2
+ua-generator==2.1.6
+urllib3==2.8.0
+
+# the build tool
+altgraph==0.17.5
+packaging==26.4
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10

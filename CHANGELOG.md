@@ -9,6 +9,17 @@ Version numbers are MAJOR.MINOR.PATCH:
 - **MINOR** (1.0.x → 1.1.0): new features. Existing settings and files keep working.
 - **MAJOR** (1.x → 2.0.0): something in `userdata/` has to change. The entry says what.
 
+## 1.1.0 — 2026-12-03
+
+- jefit2garmin is now available as a single program file for Linux (`jefit2garmin-linux-x86_64`
+  on the release page): download, `chmod +x`, run. No Python or setup needed. It keeps your
+  files in a `userdata/` folder next to itself.
+- Updated python-garminconnect to 0.3.21, for a more reliable Garmin login.
+- Running from source works as before.
+
+**Moving to the single file:** put the program in a folder, move your existing `userdata/`
+folder next to it, and run it. Nothing in `userdata/` changes.
+
 ## 1.0.0 — 2026-11-12
 
 First release.

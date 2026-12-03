@@ -28,6 +28,18 @@ log = logging.getLogger("jefit2garmin")  # parent of every module's logger
 LOG_MAX_BYTES = 1_000_000  # the log is rotated at this size ...
 LOG_BACKUPS = 3  # ... keeping this many older files (jefit2garmin.log.1 to .3)
 
+
+def default_config_file() -> Path:
+    """Where config.toml is when --config isn't given: userdata/config.toml in the app's folder.
+
+    For the single-file binary that is the folder the binary is in, wherever it is run from (a
+    symlink to it is followed). Run from source, it is the current folder, the project folder.
+    """
+    if getattr(sys, "frozen", False):  # set by PyInstaller
+        return Path(sys.executable).resolve().parent / "userdata" / "config.toml"
+    return Path("userdata/config.toml")
+
+
 EXAMPLES = """\
 examples:
   jefit2garmin                                   recent days ([sync] window_days, plus anything missed)
@@ -51,8 +63,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path("userdata/config.toml"),
-        help="settings file; the app keeps its files next to it (default: userdata/config.toml)",
+        default=default_config_file(),
+        help="settings file; the app keeps its files next to it (default: userdata/config.toml next to "
+             "the jefit2garmin binary, or in the current folder when run from source)",
     )
     parser.add_argument("--date", type=date.fromisoformat, help="sync one day (YYYY-MM-DD)")
     parser.add_argument("--since", type=date.fromisoformat, help="first day to sync (inclusive)")
@@ -157,16 +170,17 @@ def start_log(log_dir: Path) -> Path:
 def create_config(config_file: Path, *, reset: bool = False) -> int:
     """No config file yet: create it from the template, or point to a misplaced one.
 
-    A config.toml in the current folder, when the app looks for userdata/config.toml, is the
-    likely mistake; it holds passwords, so it is never moved automatically.
+    A config.toml next to userdata/ (or in the current folder), when the app looks for
+    userdata/config.toml, is the likely mistake; it holds passwords, so it is never moved
+    automatically.
 
     Returns:
         The exit code: 1, since nothing was synced.
     """
-    stray = Path("config.toml")
-    if stray.exists() and stray.resolve() != config_file.resolve():
-        print(f"Found {stray.resolve()}, but jefit2garmin reads {config_file}. Move it there.", file=sys.stderr)
-        return 1
+    for stray in {Path("config.toml").resolve(), config_file.resolve().parent.parent / "config.toml"}:
+        if stray.exists() and stray != config_file.resolve():
+            print(f"Found {stray}, but jefit2garmin reads {config_file.resolve()}. Move it there.", file=sys.stderr)
+            return 1
     if reset:
         print(f"{config_file} not found; nothing to reset.", file=sys.stderr)
         return 1

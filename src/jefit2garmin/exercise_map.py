@@ -41,6 +41,8 @@ FORMAT_VERSION = 1
 SECTIONS = ("exercises", "skip", "unreviewed")
 UNKNOWN_LABEL = "(not in Jefit's exercise list)"
 BUILTIN_MAP_FILE = files("jefit2garmin") / "builtin_exercise_map.toml"
+# Where users can read it: the single-file binary has no file to open
+BUILTIN_MAP_URL = "https://github.com/john5788/jefit2garmin/blob/main/src/jefit2garmin/builtin_exercise_map.toml"
 
 TEMPLATE = f"""\
 # jefit2garmin exercise mapping
@@ -59,7 +61,8 @@ TEMPLATE = f"""\
 # Valid category and name values are listed in state/garmin_exercises.md.
 #
 # Exercises that aren't in this file use jefit2garmin's built-in map, which covers
-# many of Jefit's built-in exercises (src/jefit2garmin/builtin_exercise_map.toml).
+# many of Jefit's built-in exercises. You can read it at
+# {BUILTIN_MAP_URL}
 # To map one of those differently, copy its line into [exercises] here and edit it:
 # a line in this file always wins.
 #

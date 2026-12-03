@@ -35,6 +35,8 @@ The diagrams are hand-written SVG in `docs/`; edit them in a text editor or any 
 | Other paths | Contents |
 |---|---|
 | `userdata/` | everything of the user's: `config.toml` (created by the first run from `settings.CONFIG_TEMPLATE`), `exercise_map.toml`, and the app's own files in `state/`. Kept out of git apart from its README. |
+| `packaging/` | the single-file binary: PyInstaller recipe (`jefit2garmin.spec`), its entry script, and `requirements.txt` with the exact versions a build uses |
+| `.github/workflows/release.yml` | on a version tag: offline tests, build the Linux binary on an older Ubuntu, attach it to the release (a draft with the CHANGELOG section if none exists) |
 | `tests/` | read-only checks that the two clients still work against the real services: login and a download each (needs `userdata/config.toml`) |
 
 Both clients pace requests, retry on rate limiting (429) with backoff, and raise one error type
@@ -63,7 +65,7 @@ Both clients pace requests, retry on rate limiting (429) with backoff, and raise
 - Old sessions can reference retired exercise IDs that are no longer in the catalogue
   (`d_000000000183` "Cable Shoulder Extension", now `d_000000000250`).
 
-### Garmin (`python-garminconnect` 0.3.17, pinned; Python 3.12+)
+### Garmin (`python-garminconnect` 0.3.21, pinned; Python 3.12+)
 
 | Call | Use |
 |---|---|
@@ -92,7 +94,8 @@ a write is refused, the run's failure report lists what was sent; add the culpri
 ## Files
 
 Everything lives in the folder `config.toml` is in, `userdata/` by default (`--config` can point
-elsewhere). The user's files are at the top; the app's own files are in `state/`, which `--reset`
+elsewhere). The default `userdata/` is next to the binary (`cli.default_config_file`: the real
+file's folder, following symlinks), or in the current folder when run from source. The user's files are at the top; the app's own files are in `state/`, which `--reset`
 deletes as a whole. Updating the code never touches `userdata/`.
 
 | File (in `userdata/`) | Owner | Purpose |
@@ -327,6 +330,21 @@ Rule: send whatever Jefit recorded, convert weight using the session's `unit_sys
 | `create_after_hours` | 24 | wait this long for the watch before creating an activity |
 | `confirm_creates_over` | 5 | ask before one run creates more activities than this |
 | `activity_name` | `"Strength"` | name of created activities |
+
+## Releases and the binary
+
+The version is set only in `pyproject.toml`; `--version` reads it from the installed package.
+A release is a git tag with the same number (no `v`), which runs `release.yml`. The tag and
+`pyproject.toml` must agree or the workflow stops.
+
+The binary is built with PyInstaller from `packaging/jefit2garmin.spec`: one file holding
+Python, the code, the dependencies (including curl_cffi's compiled library) and
+`builtin_exercise_map.toml`. It unpacks itself into a temporary folder on each run. A binary
+only runs on the OS and CPU type it was built on, and needs a glibc at least as new as the
+build machine's, hence the older Ubuntu.
+
+`pyproject.toml` pins only garminconnect; `packaging/requirements.txt` pins everything a build
+uses, so a release contains what was tested. Change both together and test before tagging.
 
 ## Open questions
 

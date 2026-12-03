@@ -12,28 +12,40 @@ strength activity is created for the workout.
 
 ## What you need
 
-- Python 3.12 or newer
+- Linux on a 64-bit Intel or AMD computer for the ready-made program, or Python 3.12 or newer
+  to [run it from source](#running-from-source) on anything else
 - A Jefit account and a Garmin Connect account
 - Basic comfort with a terminal and editing a text file
 
 ## Install
 
-In the project folder:
+jefit2garmin is a single program file. Download `jefit2garmin-linux-x86_64` from the
+[latest release](https://github.com/john5788/jefit2garmin/releases/latest) and give it a folder
+of its own: it keeps all your files in a `userdata/` folder next to itself.
 
 ```console
-$ python3 -m venv .venv
-$ .venv/bin/pip install -e .
+$ mkdir ~/jefit2garmin
+$ mv ~/Downloads/jefit2garmin-linux-x86_64 ~/jefit2garmin/jefit2garmin
+$ chmod +x ~/jefit2garmin/jefit2garmin
 ```
 
-This installs the `jefit2garmin` command inside the project's `.venv` folder. Run it as
-`.venv/bin/jefit2garmin`, or activate the environment once per terminal session and then just
-type `jefit2garmin`:
+To type just `jefit2garmin` from any folder, link it into a folder on your `PATH`. It still
+keeps its files in `~/jefit2garmin/userdata/`:
 
 ```console
-$ source .venv/bin/activate
+$ ln -s ~/jefit2garmin/jefit2garmin ~/.local/bin/jefit2garmin
 ```
 
-The examples below assume it's activated. Always run the command from the project folder.
+The examples below assume you did; otherwise type the full path, `~/jefit2garmin/jefit2garmin`.
+
+To check the download wasn't damaged or altered, download `jefit2garmin-linux-x86_64.sha256`
+from the same release too, and before moving the file:
+
+```console
+$ cd ~/Downloads
+$ sha256sum -c jefit2garmin-linux-x86_64.sha256
+jefit2garmin-linux-x86_64: OK
+```
 
 ## Set up
 
@@ -153,10 +165,11 @@ Add `--dry-run` to any of these to see what would happen first. If a run would c
 
 ## Built-in exercise map
 
-`src/jefit2garmin/builtin_exercise_map.toml` ships with jefit2garmin: Garmin matches for Jefit's
-built-in exercises (`d_…` IDs, the same for every Jefit user), each checked against Garmin's
-exercise list before a release. Open it to see what's covered; don't edit it, since updates
-replace it.
+The [built-in exercise map](https://github.com/john5788/jefit2garmin/blob/main/src/jefit2garmin/builtin_exercise_map.toml)
+ships with jefit2garmin: Garmin matches for Jefit's built-in exercises (`d_…` IDs, the same
+for every Jefit user), each checked against Garmin's exercise list before a release. Open it to
+see what's covered. It's part of the program, so you can't edit it: change things in your own
+map instead.
 
 Your own `exercise_map.toml` always wins. For any exercise that has a line in your file, in any
 section, the built-in line is ignored:
@@ -172,8 +185,8 @@ report of a workout Garmin refused.
 
 ## Your files
 
-Everything is in `userdata/`. Keep that folder when you update jefit2garmin; the rest of the
-project can be replaced freely.
+Everything is in `userdata/`, next to the jefit2garmin program (in the project folder when you
+[run from source](#running-from-source)). Keep that folder when you update jefit2garmin.
 
 | File | What it is |
 |---|---|
@@ -185,6 +198,20 @@ project can be replaced freely.
 | `state/garmin_exercises.md` | every valid Garmin `category` and `name`, for editing the map (kept up to date) |
 | `state/failed/` | details of workouts Garmin refused (see below); removed once they go through |
 | `state/…` | copies of the exercise lists and routines, and your Garmin login |
+
+## Updating
+
+`jefit2garmin --version` shows which version you have; [CHANGELOG.md](CHANGELOG.md) lists what
+each release changed. To update, download the new `jefit2garmin-linux-x86_64` and put it in
+place of the old file:
+
+```console
+$ mv ~/Downloads/jefit2garmin-linux-x86_64 ~/jefit2garmin/jefit2garmin
+$ chmod +x ~/jefit2garmin/jefit2garmin
+```
+
+`userdata/` is left as it is. Within the same major version (1.x) your files keep working; a
+new major version (2.0.0) needs a change to them, and its CHANGELOG entry says what.
 
 ## Settings
 
@@ -224,7 +251,8 @@ jefit2garmin --version
 ## When something stops working
 
 **Check that Jefit and Garmin still respond.** The tests log in to both services and download
-a little data, using your `userdata/config.toml`. They change nothing:
+a little data. They change nothing. They need a source copy ([Running from source](#running-from-source))
+with your `config.toml` in its `userdata/` folder:
 
 ```console
 $ .venv/bin/pip install -e ".[dev]"     # once, to get pytest
@@ -257,6 +285,25 @@ never contains your passwords.
   carried on with saved copies. Usually fixes itself on a later run.
 - *"no watch activity yet; will create one if none appears within 24 hours"*: nothing to do;
   give the watch time to sync.
+
+## Running from source
+
+For computers the ready-made program doesn't run on (macOS, Windows, ARM; not tested), or to
+change the code. You need Python 3.12 or newer. Download **Source code (zip)** from the
+[latest release](https://github.com/john5788/jefit2garmin/releases/latest) and unzip it, then in
+that folder:
+
+```console
+$ python3 -m venv .venv
+$ .venv/bin/pip install -e .
+$ .venv/bin/jefit2garmin
+```
+
+Run from source, jefit2garmin keeps your files in `userdata/` in the folder you run it from, so
+always run it from the project folder. To update, unzip the new version and move your
+`userdata/` folder into it.
+
+To build the single-file program yourself, see [packaging/jefit2garmin.spec](packaging/jefit2garmin.spec).
 
 ## How it works
 

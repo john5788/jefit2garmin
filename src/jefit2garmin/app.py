@@ -36,7 +36,7 @@ from .clients.garmin import (
     exercise_sets_payload,
 )
 from .clients.jefit import JefitClient, JefitError, Session
-from .exercise_map import BUILTIN_MAP_FILE, ExerciseMap, ExerciseMapError, NewEntry, write_garmin_reference
+from .exercise_map import BUILTIN_MAP_URL, ExerciseMap, ExerciseMapError, NewEntry, write_garmin_reference
 from .settings import Options, Settings
 from .sync_state import SessionRecord, SyncState
 from .workout_builder import GarminWorkout, RestTimers, WorkoutBuilder
@@ -245,7 +245,7 @@ class App:
         for exercise_id, message in found.builtin_invalid.items():
             if confirmed:
                 self.warn(f"built-in exercise map: {message} is no longer a valid Garmin exercise; map it in "
-                          f"exercise_map.toml instead (built-in map: {BUILTIN_MAP_FILE})")
+                          f"exercise_map.toml instead (built-in map: {BUILTIN_MAP_URL})")
                 self.exercise_map.drop_builtin(exercise_id)
             else:
                 self.warn(f"built-in exercise map: {message} isn't in the cached Garmin list, which couldn't "

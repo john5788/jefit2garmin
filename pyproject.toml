@@ -1,12 +1,12 @@
 [project]
 name = "jefit2garmin"
-version = "1.0.0"
+version = "1.1.0"
 description = "Copy Jefit strength workouts into Garmin Connect"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
-    "garminconnect==0.3.17",
+    "garminconnect==0.3.21",
     "requests>=2.33",
 ]
 

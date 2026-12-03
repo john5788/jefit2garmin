@@ -11,6 +11,7 @@ dist/
 
 # Python
 .venv/
+.venv-build/
 __pycache__/
 *.egg-info/
 .pytest_cache/
