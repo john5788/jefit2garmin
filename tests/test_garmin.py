@@ -17,7 +17,7 @@ USERDATA = Path(__file__).resolve().parents[1] / "userdata"
 CONFIG_FILE = USERDATA / "config.toml"
 if not CONFIG_FILE.exists():
     pytest.skip("needs userdata/config.toml (run jefit2garmin once to create it)", allow_module_level=True)
-CONFIG = tomllib.loads(CONFIG_FILE.read_text())
+CONFIG = tomllib.loads(CONFIG_FILE.read_text(encoding="utf-8-sig"))
 
 
 def logged_in_client() -> GarminClient:

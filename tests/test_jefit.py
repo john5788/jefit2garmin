@@ -14,7 +14,7 @@ from jefit2garmin.clients.jefit import JefitClient
 CONFIG_FILE = Path(__file__).resolve().parents[1] / "userdata" / "config.toml"
 if not CONFIG_FILE.exists():
     pytest.skip("needs userdata/config.toml (run jefit2garmin once to create it)", allow_module_level=True)
-CONFIG = tomllib.loads(CONFIG_FILE.read_text())
+CONFIG = tomllib.loads(CONFIG_FILE.read_text(encoding="utf-8-sig"))
 TIME_ZONE = ZoneInfo(CONFIG["time_zone"])
 
 

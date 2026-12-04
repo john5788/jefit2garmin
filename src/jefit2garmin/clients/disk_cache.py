@@ -127,7 +127,7 @@ class DiskCache:
         if self._path is None:
             return {}
         try:
-            raw = json.loads(self._path.read_text())
+            raw = json.loads(self._path.read_text(encoding="utf-8"))
             return {
                 key: Cached(entry["data"], datetime.fromisoformat(entry["fetched_at"]))
                 for key, entry in raw.items()
@@ -144,6 +144,6 @@ class DiskCache:
                 for key, c in self._entries.items()}
         self._path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=self._path.parent, prefix=self._path.name, suffix=".tmp")
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(body, f, indent=1, ensure_ascii=False)
         os.replace(tmp, self._path)

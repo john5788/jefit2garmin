@@ -54,6 +54,11 @@ examples:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # On Windows, output sent to a file or pipe uses an old code page that has no "→" and no
+    # accented exercise names; print a "?" for those instead of stopping with an error.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):  # not when a test has replaced the stream
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(
         prog="jefit2garmin",
         description="Copy Jefit strength workouts into Garmin Connect.",
@@ -185,7 +190,7 @@ def create_config(config_file: Path, *, reset: bool = False) -> int:
         print(f"{config_file} not found; nothing to reset.", file=sys.stderr)
         return 1
     config_file.parent.mkdir(parents=True, exist_ok=True)
-    config_file.write_text(CONFIG_TEMPLATE)
+    config_file.write_text(CONFIG_TEMPLATE, encoding="utf-8")
     print(f"Created {config_file.resolve()}.")
     print("Fill in your Jefit and Garmin logins there, then run jefit2garmin again.")
     return 1

@@ -12,20 +12,25 @@ strength activity is created for the workout.
 
 ## What you need
 
-- Linux on a 64-bit Intel or AMD computer for the ready-made program, or Python 3.12 or newer
-  to [run it from source](#running-from-source) on anything else
+- Linux or Windows on a 64-bit Intel or AMD computer for the ready-made program (Windows is
+  [experimental](#windows-experimental)), or Python 3.12 or newer to
+  [run it from source](#running-from-source) on anything else
 - A Jefit account and a Garmin Connect account
 - Basic comfort with a terminal and editing a text file
 
 ## Install
 
-jefit2garmin is a single program file. Download `jefit2garmin-linux-x86_64` from the
+jefit2garmin is a single program file. Download it from the
 [latest release](https://github.com/john5788/jefit2garmin/releases/latest) and give it a folder
 of its own: it keeps all your files in a `userdata/` folder next to itself.
 
+### Linux
+
+Download `jefit2garmin`, then:
+
 ```console
 $ mkdir ~/jefit2garmin
-$ mv ~/Downloads/jefit2garmin-linux-x86_64 ~/jefit2garmin/jefit2garmin
+$ mv ~/Downloads/jefit2garmin ~/jefit2garmin/jefit2garmin
 $ chmod +x ~/jefit2garmin/jefit2garmin
 ```
 
@@ -38,13 +43,46 @@ $ ln -s ~/jefit2garmin/jefit2garmin ~/.local/bin/jefit2garmin
 
 The examples below assume you did; otherwise type the full path, `~/jefit2garmin/jefit2garmin`.
 
-To check the download wasn't damaged or altered, download `jefit2garmin-linux-x86_64.sha256`
+To check the download wasn't damaged or altered, download `jefit2garmin.sha256`
 from the same release too, and before moving the file:
 
 ```console
 $ cd ~/Downloads
-$ sha256sum -c jefit2garmin-linux-x86_64.sha256
-jefit2garmin-linux-x86_64: OK
+$ sha256sum -c jefit2garmin.sha256
+jefit2garmin: OK
+```
+
+### Windows (experimental)
+
+The Windows program is new and less tested than the Linux one; please
+[report problems](https://github.com/john5788/jefit2garmin/issues).
+
+Download `jefit2garmin.exe` and move it into a folder of its own, such as a new `jefit2garmin`
+folder in your user folder (`C:\Users\<you>\jefit2garmin`).
+
+It is a command-line program: run it from PowerShell. Double-clicking it opens a window that
+closes again before you can read it.
+
+```powershell
+PS> cd ~\jefit2garmin
+PS> .\jefit2garmin.exe --version
+```
+
+The program isn't code-signed, so the first time you run it Windows may show **Windows protected
+your PC**: click **More info**, then **Run anyway**. Microsoft Defender sometimes wrongly reports
+programs built this way as a threat.
+
+Where this guide types `jefit2garmin`, type `.\jefit2garmin.exe` in that folder instead, and
+open files with Notepad, e.g. `notepad userdata\config.toml`. Your files, including your
+passwords and Garmin login, are protected only by your Windows account, like the rest of your
+user folder.
+
+To check the download wasn't damaged or altered, download `jefit2garmin.exe.sha256` too, and in
+the folder where both are:
+
+```powershell
+PS> (Get-FileHash jefit2garmin.exe).Hash -eq (Get-Content jefit2garmin.exe.sha256).Split()[0]
+True
 ```
 
 ## Set up
@@ -202,13 +240,15 @@ Everything is in `userdata/`, next to the jefit2garmin program (in the project f
 ## Updating
 
 `jefit2garmin --version` shows which version you have; [CHANGELOG.md](CHANGELOG.md) lists what
-each release changed. To update, download the new `jefit2garmin-linux-x86_64` and put it in
+each release changed. To update, download the new `jefit2garmin` and put it in
 place of the old file:
 
 ```console
-$ mv ~/Downloads/jefit2garmin-linux-x86_64 ~/jefit2garmin/jefit2garmin
+$ mv ~/Downloads/jefit2garmin ~/jefit2garmin/jefit2garmin
 $ chmod +x ~/jefit2garmin/jefit2garmin
 ```
+
+On Windows, replace `jefit2garmin.exe` in its folder with the new one.
 
 `userdata/` is left as it is. Within the same major version (1.x) your files keep working; a
 new major version (2.0.0) needs a change to them, and its CHANGELOG entry says what.
@@ -288,7 +328,7 @@ never contains your passwords.
 
 ## Running from source
 
-For computers the ready-made program doesn't run on (macOS, Windows, ARM; not tested), or to
+For computers the ready-made program doesn't run on (macOS, ARM; not tested), or to
 change the code. You need Python 3.12 or newer. Download **Source code (zip)** from the
 [latest release](https://github.com/john5788/jefit2garmin/releases/latest) and unzip it, then in
 that folder:

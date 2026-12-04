@@ -9,6 +9,12 @@ Version numbers are MAJOR.MINOR.PATCH:
 - **MINOR** (1.0.x → 1.1.0): new features. Existing settings and files keep working.
 - **MAJOR** (1.x → 2.0.0): something in `userdata/` has to change. The entry says what.
 
+## 1.1.1 — 2026-12-03
+
+- A Windows program, `jefit2garmin.exe`, experimental: see the README for running it.
+- The Linux program on the release page is now called just `jefit2garmin`.
+- Files you edit are read as UTF-8 on every system, including as saved by Windows Notepad.
+
 ## 1.1.0 — 2026-12-03
 
 - jefit2garmin is now available as a single program file for Linux (`jefit2garmin-linux-x86_64`

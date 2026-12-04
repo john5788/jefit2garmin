@@ -13,6 +13,7 @@ garminconnect==0.3.21
 idna==3.20
 pycparser==3.11
 requests==2.34.2
+tzdata==2026.6 ; sys_platform == "win32"
 ua-generator==2.1.6
 urllib3==2.8.0
 
@@ -21,3 +22,6 @@ altgraph==0.17.5
 packaging==26.4
 pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.10
+setuptools==84.2.1
+pefile==2024.8.26 ; sys_platform == "win32"
+pywin32-ctypes==0.2.3 ; sys_platform == "win32"

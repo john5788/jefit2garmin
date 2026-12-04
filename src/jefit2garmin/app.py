@@ -602,7 +602,7 @@ class App:
             ],
             "sent_to_garmin": exercise_sets_payload(job.target_activity_id or 0, job.workout.sets),
         }
-        path.write_text(json.dumps(details, indent=1, ensure_ascii=False))
+        path.write_text(json.dumps(details, indent=1, ensure_ascii=False), encoding="utf-8")
         self.out(f"    details: {path}")
 
     def exercises_sent(self, job: Job) -> list[SentExercise]:

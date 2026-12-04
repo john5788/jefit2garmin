@@ -36,7 +36,7 @@ The diagrams are hand-written SVG in `docs/`; edit them in a text editor or any 
 |---|---|
 | `userdata/` | everything of the user's: `config.toml` (created by the first run from `settings.CONFIG_TEMPLATE`), `exercise_map.toml`, and the app's own files in `state/`. Kept out of git apart from its README. |
 | `packaging/` | the single-file binary: PyInstaller recipe (`jefit2garmin.spec`), its entry script, and `requirements.txt` with the exact versions a build uses |
-| `.github/workflows/release.yml` | on a version tag: offline tests, build the Linux binary on an older Ubuntu, attach it to the release (a draft with the CHANGELOG section if none exists) |
+| `.github/workflows/release.yml` | on a version tag: offline tests, build the Linux binary on an older Ubuntu and the Windows one, attach them to the release (a draft with the CHANGELOG section if none exists); *Run workflow* builds without releasing |
 | `tests/` | read-only checks that the two clients still work against the real services: login and a download each (needs `userdata/config.toml`) |
 
 Both clients pace requests, retry on rate limiting (429) with backoff, and raise one error type
@@ -340,8 +340,15 @@ A release is a git tag with the same number (no `v`), which runs `release.yml`. 
 The binary is built with PyInstaller from `packaging/jefit2garmin.spec`: one file holding
 Python, the code, the dependencies (including curl_cffi's compiled library) and
 `builtin_exercise_map.toml`. It unpacks itself into a temporary folder on each run. A binary
-only runs on the OS and CPU type it was built on, and needs a glibc at least as new as the
-build machine's, hence the older Ubuntu.
+only runs on the OS and CPU type it was built on, so `release.yml` builds on a Linux and a
+Windows machine. The Linux one needs a glibc at least as new as the build machine's, hence the
+older Ubuntu. *Run workflow* on the workflow's Actions page builds both without releasing, for
+testing.
+
+Every text file is read and written as UTF-8 explicitly (`utf-8-sig` for the files the user
+edits, which Windows editors may start with a byte-order mark), because Windows's default is
+an older code page. `tzdata` is a Windows-only dependency: Windows has no time zone database
+for `zoneinfo`.
 
 `pyproject.toml` pins only garminconnect; `packaging/requirements.txt` pins everything a build
 uses, so a release contains what was tested. Change both together and test before tagging.

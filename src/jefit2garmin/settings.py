@@ -80,7 +80,7 @@ class Settings:
     @classmethod
     def load(cls, config_file: Path) -> Settings:
         """Read config.toml. Raises ValueError naming the setting that is wrong."""
-        data = tomllib.loads(config_file.read_text())
+        data = tomllib.loads(config_file.read_text(encoding="utf-8-sig"))
         for section, keys in (("jefit", ("username", "password")), ("garmin", ("email", "password"))):
             if not all(str(data.get(section, {}).get(key, "")).strip() for key in keys):
                 raise ValueError(f"{config_file}: fill in your {section.capitalize()} {' and '.join(keys)} under [{section}]")

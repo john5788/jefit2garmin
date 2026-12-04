@@ -1,21 +1,42 @@
-# Builds the Linux binary when a version tag (e.g. 1.1.0) is pushed, and attaches it to that
-# version's GitHub release. If the release doesn't exist yet, it is created as a draft with the
-# version's CHANGELOG.md section as its notes: check it, then publish it on GitHub.
+# Builds the Linux and Windows binaries when a version tag (e.g. 1.1.0) is pushed, and attaches
+# them to that version's GitHub release. If the release doesn't exist yet, it is created as a
+# draft with the version's CHANGELOG.md section as its notes: check it, then publish it on GitHub.
+#
+# To try a build without releasing: Actions → Release binary → Run workflow. The binaries are
+# then only on that run's page, under Artifacts.
 
 name: Release binary
 
 on:
   push:
     tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
 
 permissions:
   contents: write  # to create the release and upload the binary
 
 jobs:
-  linux-x86_64:
-    # The binary needs a glibc at least as new as the build machine's; an older Ubuntu keeps it
-    # running on older distros. If GitHub retires this image, move to the next one.
-    runs-on: ubuntu-22.04
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false  # a failed Windows build doesn't stop the Linux one, or the other way round
+      matrix:
+        include:
+          # The Linux binary needs a glibc at least as new as the build machine's; an older
+          # Ubuntu keeps it running on older distros. If GitHub retires this image, move to the
+          # next one.
+          - name: linux-x86_64
+            os: ubuntu-22.04
+            binary: jefit2garmin
+          - name: windows-x86_64
+            os: windows-latest
+            binary: jefit2garmin.exe  # PyInstaller adds .exe on Windows
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash  # Git Bash on Windows, so the steps are the same on both
+    env:
+      BINARY: ${{ matrix.binary }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +50,7 @@ jobs:
           python -m pip install --no-deps .
 
       - name: Check the tag matches the version in pyproject.toml
+        if: github.ref_type == 'tag'
         run: |
           version=$(python -c 'from importlib.metadata import version; print(version("jefit2garmin"))')
           if [ "$version" != "$GITHUB_REF_NAME" ]; then
@@ -46,20 +68,34 @@ jobs:
 
       - name: Check the binary starts
         run: |
-          dist/jefit2garmin --version
-          dist/jefit2garmin --help > /dev/null
+          "dist/$BINARY" --version
+          "dist/$BINARY" --help > /dev/null
+
+      - name: Make the checksum file
+        # From inside dist/, so the checksum file names the binary without a folder
+        run: |
+          cd dist
+          python -c 'import hashlib, sys; n = sys.argv[1]; print(hashlib.sha256(open(n, "rb").read()).hexdigest() + "  " + n)' "$BINARY" > "$BINARY.sha256"
+
+      - name: Keep it on the run's page
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/${{ matrix.binary }}
+            dist/${{ matrix.binary }}.sha256
 
       - name: Attach it to the release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$GITHUB_REF_NAME"
-          file=jefit2garmin-linux-x86_64
-          mv dist/jefit2garmin "$file"
-          sha256sum "$file" > "$file.sha256"
           # This version's section of CHANGELOG.md, without its heading
           awk -v v="$tag" '$1 == "##" { if (found) exit; found = ($2 == v); next } found' CHANGELOG.md > notes.md
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" --draft --title "jefit2garmin $tag" --notes-file notes.md
+            # The other build may create it at the same moment; then use that one
+            gh release create "$tag" --draft --title "jefit2garmin $tag" --notes-file notes.md \
+              || gh release view "$tag" > /dev/null
           fi
-          gh release upload "$tag" "$file" "$file.sha256" --clobber
+          gh release upload "$tag" "dist/$BINARY" "dist/$BINARY.sha256" --clobber

@@ -144,8 +144,8 @@ class ExerciseMap:
         self.builtin = load_builtin_map() if builtin is None else dict(builtin)
         self._held_back: set[str] = set()  # left out this run; see hold_back()
         if not path.exists():
-            path.write_text(TEMPLATE)
-        self._text = path.read_text()  # kept for line numbers in messages
+            path.write_text(TEMPLATE, encoding="utf-8")
+        self._text = path.read_text(encoding="utf-8-sig")  # kept for line numbers in messages
         self._read()
 
     # -- lookups ----------------------------------------------------------------------------
@@ -269,7 +269,7 @@ class ExerciseMap:
         """Append lines to [unreviewed] without touching anything already in the file."""
         if not new_entries:
             return
-        text = self.path.read_text()
+        text = self.path.read_text(encoding="utf-8-sig")
         headers = re.findall(r"^\s*\[([^\]]+)\]", text, flags=re.M)
         if "unreviewed" in headers and headers[-1].strip() != "unreviewed":
             raise ExerciseMapError(
@@ -288,7 +288,7 @@ class ExerciseMap:
                 f"{entry.exercise_id} = {{ jefit = {_toml(entry.jefit_label)}, "
                 f"category = {_toml(entry.category or '')}, name = {_toml(entry.name or '')} }}"
             )
-        with self.path.open("a") as f:
+        with self.path.open("a", encoding="utf-8") as f:
             f.write("\n".join(out) + "\n")
 
     # -- reading the file -------------------------------------------------------------------
@@ -473,5 +473,5 @@ def write_garmin_reference(path: Path, garmin: GarminExerciseList) -> bool:
             muscles = ", ".join(m.lower() for m in e.primary_muscles)
             lines.append(f"{name.ljust(width)}  {e.display.ljust(dwidth)}  {muscles}".rstrip())
         lines += ["```", ""]
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
     return True
